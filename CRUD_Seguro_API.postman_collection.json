@@ -1,0 +1,403 @@
+{
+	"info": {
+		"_postman_id": "crud-seguro-api-2024",
+		"name": "CRUD Seguro API - Spring Boot",
+		"description": "Colección de Postman para probar la API REST con Spring Security y JWT",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Autenticación",
+			"item": [
+				{
+					"name": "Login - ADMIN",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.environment.set(\"token\", jsonData.token);",
+									"    console.log(\"Token guardado: \" + jsonData.token);",
+									"}",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has token\", function () {",
+									"    pm.expect(jsonData.token).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login con usuario ADMIN (acceso completo)"
+					},
+					"response": []
+				},
+				{
+					"name": "Login - USER",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.environment.set(\"token\", jsonData.token);",
+									"    console.log(\"Token guardado: \" + jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"user\",\n  \"password\": \"user123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login con usuario normal (no puede eliminar)"
+					},
+					"response": []
+				},
+				{
+					"name": "Registrar Usuario",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"nuevouser\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registrar un nuevo usuario (rol USER por defecto)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Empleados - Público (sin autenticación)",
+			"item": [
+				{
+					"name": "Obtener Todos los Empleados",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"empleados"
+							]
+						},
+						"description": "Obtener lista de todos los empleados (endpoint público)"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Empleado por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"empleados",
+								"1"
+							]
+						},
+						"description": "Obtener un empleado específico por ID (endpoint público)"
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar por Nombre",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados/search/nombre?nombre=Juan",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"empleados",
+								"search",
+								"nombre"
+							],
+							"query": [
+								{
+									"key": "nombre",
+									"value": "Juan"
+								}
+							]
+						},
+						"description": "Buscar empleados por nombre"
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar por Cargo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados/search/cargo?cargo=Desarrollador",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"empleados",
+								"search",
+								"cargo"
+							],
+							"query": [
+								{
+									"key": "cargo",
+									"value": "Desarrollador"
+								}
+							]
+						},
+						"description": "Buscar empleados por cargo"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Empleados - Autenticado (CRUD)",
+			"item": [
+				{
+					"name": "Crear Empleado (USER/ADMIN)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.id) {",
+									"    pm.environment.set(\"empleado_id\", jsonData.id);",
+									"    console.log(\"ID del empleado guardado: \" + jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"María García\",\n  \"cargo\": \"Diseñadora UX/UI\",\n  \"salario\": 3200.00\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"empleados"
+							]
+						},
+						"description": "Crear nuevo empleado (requiere rol USER o ADMIN)"
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Empleado (USER/ADMIN)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"María García Actualizada\",\n  \"cargo\": \"Senior UX Designer\",\n  \"salario\": 3800.00\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados/{{empleado_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"empleados",
+								"{{empleado_id}}"
+							]
+						},
+						"description": "Actualizar empleado existente (requiere rol USER o ADMIN)"
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Empleado (SOLO ADMIN)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados/{{empleado_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"empleados",
+								"{{empleado_id}}"
+							]
+						},
+						"description": "Eliminar empleado (SOLO usuarios con rol ADMIN)"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "empleado_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+
